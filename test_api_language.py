@@ -6,11 +6,15 @@ carries `language_drift` with a ready-to-post note when auto-detect wandered
 into Russian. The 🇺🇦 chat reaction and this API path must stay semantically
 identical: forced run = fresh transcription, never a translation.
 """
+import time
 import unittest
 
 from pydantic import ValidationError
 
-from api_transcribe import TranscribeRequest, artifact_base, language_drift_payload
+import api_transcribe
+from api_transcribe import (
+    TranscribeRequest, _gc_jobs, artifact_base, language_drift_payload,
+)
 
 
 def drifted_result() -> dict:
@@ -44,6 +48,44 @@ class TranscribeRequestSchemaTest(unittest.TestCase):
         for bad in ("ukrainian", "UA", "uk-UA", "", "u", "укр"):
             with self.assertRaises(ValidationError, msg=bad):
                 self.base(language_code=bad)
+
+
+class TranscribeRequestModeTest(unittest.TestCase):
+    def base(self, **over):
+        payload = {"file_url": "https://example.com/a.mp3", "filename": "a.mp3"}
+        payload.update(over)
+        return TranscribeRequest(**payload)
+
+    def test_mode_defaults_to_txt(self):
+        self.assertEqual(self.base().mode, "txt")
+
+    def test_known_modes_accepted(self):
+        for mode in ("txt", "srt", "both"):
+            self.assertEqual(self.base(mode=mode).mode, mode)
+
+    def test_unknown_mode_rejected(self):
+        with self.assertRaises(ValidationError):
+            self.base(mode="docx")
+
+
+class JobGcTest(unittest.TestCase):
+    def setUp(self):
+        self._saved = dict(api_transcribe._jobs)
+        api_transcribe._jobs.clear()
+
+    def tearDown(self):
+        api_transcribe._jobs.clear()
+        api_transcribe._jobs.update(self._saved)
+
+    def test_only_long_finished_jobs_expire(self):
+        now = time.time()
+        api_transcribe._jobs.update({
+            "expired": {"finished_at": now - api_transcribe._JOB_TTL_SECONDS - 1},
+            "fresh": {"finished_at": now - 10},
+            "running": {"status": "processing"},  # no finished_at — never expires
+        })
+        _gc_jobs()
+        self.assertEqual(set(api_transcribe._jobs), {"fresh", "running"})
 
 
 class ArtifactBaseTest(unittest.TestCase):
