@@ -89,10 +89,13 @@ class LayoutTest(unittest.TestCase):
         self.assertFalse(first.rstrip().endswith(" не"), out)
 
     def test_no_single_word_orphan(self):
+        # The orphan check used to sit under `if len(lines) == 2`, so the day
+        # layout_cue stopped splitting this input the test would have gone on
+        # passing while asserting nothing. Pin the split too.
         out = layout_cue("довше речення яке могло б лишити самотнє слово внизу")
         lines = out.split("\n")
-        if len(lines) == 2:
-            self.assertGreaterEqual(len(lines[1].split()), 2, out)
+        self.assertEqual(len(lines), 2, out)
+        self.assertGreaterEqual(len(lines[1].split()), 2, out)
 
 
 class CrossCueTest(unittest.TestCase):
