@@ -64,7 +64,13 @@ For local development, also set `MAPPINGS_FILE=./data/file_mappings.json` (Docke
 
 ## Supported File Types
 
-`.mp3`, `.wav`, `.mp4`, `.m4a`, `.flac`, `.ogg`, `.aac` (max 1000 MB)
+`.mp3`, `.wav`, `.mp4`, `.m4a`, `.flac`, `.ogg`, `.oga`, `.opus`, `.aac` (max 1000 MB)
+
+`.opus` / `.oga` are the Ogg/Opus voice notes WhatsApp and Telegram export. Slack
+gives them no audio mimetype (`filetype: binary`), so they reach the bot only through
+the extension fallback in `is_audio_or_video()` — that is why they must be listed in
+`SUPPORTED_EXTENSIONS` explicitly. ElevenLabs accepts the container as-is; no
+transcoding step and no ffmpeg in the image.
 
 ## Translation via Emoji Reactions
 

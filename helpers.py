@@ -23,7 +23,7 @@ from config import (
     OPENAI_API_KEY
 )
 
-SUPPORTED_EXTENSIONS = [".mp3", ".wav", ".mp4", ".m4a", ".flac", ".ogg", ".aac"]
+SUPPORTED_EXTENSIONS = [".mp3", ".wav", ".mp4", ".m4a", ".flac", ".ogg", ".oga", ".opus", ".aac"]
 
 def replace_quotes_with_ukrainian(text: str) -> str:
     """
