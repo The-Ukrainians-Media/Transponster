@@ -46,7 +46,7 @@ api.include_router(api_transcribe_router)
 @api.get("/")
 async def github_redirect():
     logging.info("Redirecting to GitHub")
-    return RedirectResponse(url="https://github.com/danielbilyk/Transponster")
+    return RedirectResponse(url="https://github.com/The-Ukrainians-Media/Transponster")
 
 @api.post("/slack/events")
 async def slack_events_endpoint(req: Request):

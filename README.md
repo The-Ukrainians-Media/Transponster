@@ -122,7 +122,7 @@ ever suggests — re-transcribing stays a deliberate 🇺🇦 press.
 1. **Clone the Repository:**
 
    ```
-   git clone https://github.com/danielbilyk/Transponster.git
+   git clone https://github.com/The-Ukrainians-Media/Transponster.git
    cd Transponster
    ```
 
