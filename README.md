@@ -1,7 +1,5 @@
 # Transponster — Audio Transcriber Bot for Slack
 
-_Because every PM needs a vibe-coding project that's not good enough for production but gets the job done nevertheless._
-
 This is a Slack bot that turns audio or video into transcribed text file using ElevenLabs API. It can also translate `.srt` subtitle files to English using OpenAI. For all of this to work, you will need to set up [Slack](#-slack-setup), [ElevenLabs](#-elevenlabs-setup), [Google Drive](#-google-drive-integration), and then [the bot itself](#-bot-setup).
 
 ---
