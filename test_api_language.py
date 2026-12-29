@@ -68,6 +68,12 @@ class TranscribeRequestModeTest(unittest.TestCase):
             self.base(mode="docx")
 
 
+class StatsModeTest(unittest.TestCase):
+    def test_every_mode_has_a_name_in_the_statistics(self):
+        modes = TranscribeRequest.model_fields["mode"].annotation.__args__
+        self.assertEqual(set(modes), set(api_transcribe._STATS_MODES))
+
+
 class JobGcTest(unittest.TestCase):
     def setUp(self):
         self._saved = dict(api_transcribe._jobs)

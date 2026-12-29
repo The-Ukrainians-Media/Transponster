@@ -26,11 +26,14 @@ from helpers import (
     cleanup_temp_file,
 )
 from ops import require_bearer
+from stats import record_transcription
 
 router = APIRouter(prefix="/api", tags=["api"])
 
 _jobs: dict[str, dict] = {}
 _JOB_TTL_SECONDS = 3600
+# The names /ops/stats already uses for the same thing asked for in chat
+_STATS_MODES = {"txt": "txt_only", "srt": "srt_only", "both": "both"}
 
 
 def _gc_jobs():
@@ -237,6 +240,8 @@ async def _run_job(job_id: str, req: TranscribeRequest):
                 "messages": messages,
             },
         })
+        record_transcription(user_id="anton-api", username=req.username, filename=req.filename,
+                             mode=_STATS_MODES[req.mode], file_size=size_bytes)
         elapsed = job["finished_at"] - job["started_at"]
         logging.info(f"[api/transcribe] {job_id} completed in {elapsed:.1f}s mode={req.mode}")
 
