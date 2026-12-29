@@ -1,0 +1,4 @@
+# Installed by deploy/deploy.sh as /etc/cron.d/transponster: edit it in the repo, not on the server.
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * root /root/apps/transponster/deploy/deploy.sh >> /var/log/transponster-deploy.log 2>&1
+10 1 * * * root /root/apps/transponster/deploy/backup.sh >> /var/log/transponster-backup.log 2>&1
