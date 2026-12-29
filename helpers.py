@@ -416,6 +416,11 @@ def parse_srt_content(srt_text: str) -> list[dict]:
     return entries
 
 
+# Translation and cleanup. Compared on 29.12.2026 on lines with idioms and war slang:
+# gpt-4o-mini turned "пішов на нуль" into "went to zero", gpt-6-luna into "was killed in action".
+OPENAI_MODEL = "gpt-6.1-terra"
+OPENAI_EFFORT = "low"
+
 TRANSLATION_BATCH_SIZE = 20
 TRANSLATION_MAX_CONCURRENT = 8
 
@@ -478,12 +483,12 @@ CLEANUP_SYSTEM_PROMPT = """Ти редактор усного мовлення. 
 async def _translate_single_line(client, text: str) -> str:
     """Translate a single line - used as fallback."""
     response = await client.chat.completions.create(
-        model="gpt-4o-mini",
+        model=OPENAI_MODEL,
+        reasoning_effort=OPENAI_EFFORT,
         messages=[
             {"role": "system", "content": "You are a translator. Translate the user's text to English. Output ONLY the translation, nothing else."},
             {"role": "user", "content": text}
-        ],
-        temperature=0
+        ]
     )
     return response.choices[0].message.content.strip()
 
@@ -503,13 +508,13 @@ async def _translate_batch(client, batch: list[str], batch_num: int, total_batch
         try:
             response = await asyncio.wait_for(
                 client.chat.completions.create(
-                    model="gpt-4o-mini",
+                    model=OPENAI_MODEL,
+                    reasoning_effort=OPENAI_EFFORT,
                     messages=[
                         {"role": "system", "content": TRANSLATION_SYSTEM_PROMPT},
                         {"role": "user", "content": json.dumps(batch)}
                     ],
-                    response_format=schema,
-                    temperature=0
+                    response_format=schema
                 ),
                 timeout=TRANSLATION_BATCH_TIMEOUT
             )
@@ -609,12 +614,12 @@ def _make_cleanup_schema(n: int) -> dict:
 async def _cleanup_single_line(client, text: str) -> str:
     """Clean up a single line - used as fallback."""
     response = await client.chat.completions.create(
-        model="gpt-4o-mini",
+        model=OPENAI_MODEL,
+        reasoning_effort=OPENAI_EFFORT,
         messages=[
             {"role": "system", "content": "Прибери слова-паразити (ну, еее, типу, коротше, скажем так) та русизми з тексту. Не змінюй зміст. Поверни лише очищений текст."},
             {"role": "user", "content": text}
-        ],
-        temperature=0
+        ]
     )
     return response.choices[0].message.content.strip()
 
@@ -631,13 +636,13 @@ async def _cleanup_batch(client, batch: list[str], batch_num: int, total_batches
         try:
             response = await asyncio.wait_for(
                 client.chat.completions.create(
-                    model="gpt-4o-mini",
+                    model=OPENAI_MODEL,
+                    reasoning_effort=OPENAI_EFFORT,
                     messages=[
                         {"role": "system", "content": CLEANUP_SYSTEM_PROMPT},
                         {"role": "user", "content": json.dumps(batch, ensure_ascii=False)}
                     ],
-                    response_format=schema,
-                    temperature=0
+                    response_format=schema
                 ),
                 timeout=TRANSLATION_BATCH_TIMEOUT
             )
