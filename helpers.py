@@ -512,7 +512,7 @@ async def _translate_batch(client, batch: list[str], batch_num: int, total_batch
                     reasoning_effort=OPENAI_EFFORT,
                     messages=[
                         {"role": "system", "content": TRANSLATION_SYSTEM_PROMPT},
-                        {"role": "user", "content": json.dumps(batch)}
+                        {"role": "user", "content": json.dumps(batch, ensure_ascii=False)}
                     ],
                     response_format=schema
                 ),
