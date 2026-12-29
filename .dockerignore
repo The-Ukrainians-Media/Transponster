@@ -1,5 +1,8 @@
-.env
+.env*
 __pycache__/
 .git/
+.github/
 bot.log
-etc/
+data/
+deploy/
+local/
