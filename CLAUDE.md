@@ -25,6 +25,12 @@ docker compose up -d
 
 For local development, use ngrok to expose port 3000 and update Slack's Event Subscriptions Request URL.
 
+## Deployment
+
+A merge to `main` is a deploy: the server pulls it within 5 minutes (`deploy/deploy.sh`, cron from `deploy/cron`) and
+rolls back if the bot does not answer. A deploy recreates the container and kills whatever is being transcribed, so
+merge when the bot is idle. Where it lives and where the secrets are: README, "Deployment".
+
 ## Architecture
 
 **Entry Point:** `bot.py` - FastAPI app that handles Slack webhook at `/slack/events`

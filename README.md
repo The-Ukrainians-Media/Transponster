@@ -196,48 +196,11 @@ This setup allows you to test your bot locally while Slack sends events to your 
 
 ## 🐳 Deployment
 
-1. **Build the Docker Image**  
-   
-   From the project root (where `Dockerfile` is located), run:
-   ```
-   docker build -t transponster-bot .
-   ```
+The bot lives on the TU server in Hetzner next to Anton and tum.li: `ssh root@37.27.12.35`, `/root/apps/transponster`.
 
-2. **Create a `.env` File**
+- **A merge to `main` is a deploy.** Every 5 minutes the server looks at `main` itself ([deploy/deploy.sh](deploy/deploy.sh)). If the new version does not answer, the previous one comes back and the bot says so in Slack. The log is `/var/log/transponster-deploy.log`.
+- **Secrets** are only in `/root/apps/transponster/.env`; the names are in [.env-example](.env-example). After a change there, run `deploy/deploy.sh --force`: a plain `docker compose restart` does not read the file again.
+- **The address** is `https://transponster.theukrainians.org`. Slack sends events to `/slack/events`, Anton calls `/ops` and `/api` with a bearer token. HTTPS is done by Caddy of tum.li: `/root/apps/cutter/caddy/Caddyfile`.
+- **Backups**: `/var/backups/transponster`, every night, two weeks ([deploy/backup.sh](deploy/backup.sh)).
 
-   Make sure you have a `.env` file containing:
-   ```
-   SLACK_BOT_TOKEN=xoxb-your-slack-bot-token
-   SLACK_SIGNING_SECRET=your-slack-signing-secret
-   ELEVENLABS_API_KEY=your-elevenlabs-api-key
-   OPENAI_API_KEY=sk-your-openai-api-key
-   GOOGLE_CREDENTIALS_JSON='{"type": "service_account", ...}'
-
-   # Optional: Set a channel for the bot to post a startup message
-   SLACK_STARTUP_CHANNEL=your-slack-startup-channel
-   ```
-
-3. **Run the Container**
-   
-   Map port 3000 from the container to the host, load your `.env`, and ensure the container restarts automatically:
-   ```
-   docker run -d \
-     --name transponster-container \
-     --env-file .env \
-     -p 3000:3000 \
-     -v /path/on/host/bot.log:/app/bot.log \
-     --restart=always \
-     transponster-bot
-   ```
-
-4. **Confirm It’s Running**
-   - Check container logs:
-   ```
-   docker logs -f transponster-container
-   ```
-   - If you need a public HTTPS endpoint (for Slack), set up a reverse proxy (e.g., Apache/Nginx) pointing to port 3000.
-
-   You can then configure Slack to send requests to your server’s address or domain, forwarding to port 3000 if needed.
-   ```
-   https://your-domain.tld/slack/events
-   ```
+There is no GitHub runner on purpose: the repo is public, and a pull request must not run anything on the server.
